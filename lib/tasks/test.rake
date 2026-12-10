@@ -15,8 +15,7 @@ end
 def cucumber_retry_options
   [
     '--retry', ENV.fetch('CUCUMBER_RETRY_ATTEMPTS', '1'),
-    '--retry-total', ENV.fetch('CUCUMBER_RETRY_TOTAL', '5'),
-    '--no-strict-flaky'
+    '--retry-total', ENV.fetch('CUCUMBER_RETRY_TOTAL', '5')
   ]
 end
 
