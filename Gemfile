@@ -17,7 +17,7 @@ gem 'pg'
 gem 'pry-rails'
 gem 'puma'
 gem 'rack-attack',                     '~> 6.8.0'
-gem 'rackup',                          '1.0.1', require: false
+gem 'rackup',                          '~> 2.3.1', require: false
 gem 'rails',                           '~> 8.1.0'
 gem 'responders'
 gem 'sanitize'
@@ -32,8 +32,8 @@ gem 'application_insights',            '~> 0.5.6'
 gem 'sprockets'
 gem 'rest-client'
 gem 'ostruct'
-gem 'rack-cors'
-gem 'rack-brotli'
+gem 'rack-cors', '~> 3.0'
+gem 'rack-brotli', '~> 2.0'
 gem 'brotli'
 
 gem 'rexml', '>= 3.3.6'
@@ -44,8 +44,8 @@ gem 'json', '2.21.2'
 gem 'net-pop', github: 'ruby/net-pop'
 
 # Admin
-gem 'sidekiq', '6.5.12'
-gem 'sidekiq-batch'
+gem 'sidekiq', '~> 7.3.10'
+gem 'sidekiq-batch', '~> 0.2.0'
 gem 'sidekiq_alive'
 
 # PDF generation
