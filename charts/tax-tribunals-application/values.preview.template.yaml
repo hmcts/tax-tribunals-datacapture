@@ -7,7 +7,7 @@ base:
       secrets:
         - name: secret-key-base
           alias: SECRET_KEY_BASE
-        - name: redis-url
+        - name: managed-redis-url
           alias: REDIS_URL
         - name: external-url
           alias: EXTERNAL_URL
@@ -96,7 +96,7 @@ sidekiq:
       secrets:
         - name: secret-key-base
           alias: SECRET_KEY_BASE
-        - name: redis-url
+        - name: managed-redis-url
           alias: REDIS_URL
         - name: external-url
           alias: EXTERNAL_URL
@@ -179,7 +179,7 @@ job:
       secrets:
         - name: secret-key-base
           alias: SECRET_KEY_BASE
-        - name: redis-url
+        - name: managed-redis-url
           alias: REDIS_URL
         - name: external-url
           alias: EXTERNAL_URL
