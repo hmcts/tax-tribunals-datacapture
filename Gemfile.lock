@@ -6,14 +6,6 @@ GIT
     azure_env_secrets (1.0.1)
 
 GIT
-  remote: https://github.com/ministryofjustice/glimr-api-client.git
-  revision: 6579fb7e144d5202e277fda733a3659b301d9feb
-  tag: v0.4.1
-  specs:
-    glimr-api-client (0.4.0)
-      typhoeus (~> 1.1.2)
-
-GIT
   remote: https://github.com/ruby/net-pop.git
   revision: d4e1675e7f1f558ac23a43cbedacb5dfdd23739a
   specs:
@@ -230,9 +222,6 @@ GEM
     drb (2.2.3)
     erb (6.0.7)
     erubi (1.13.1)
-    ethon (0.19.2)
-      ffi (>= 1.15.0)
-      logger
     execjs (2.10.2)
       json (>= 2)
     factory_bot (6.6.0)
@@ -642,8 +631,6 @@ GEM
     timecop (0.9.11)
     timeout (0.6.1)
     tsort (0.2.0)
-    typhoeus (1.1.2)
-      ethon (>= 0.9.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uglifier (4.2.1)
@@ -723,7 +710,6 @@ DEPENDENCIES
   factory_bot_rails
   faker
   geckodriver-helper (~> 0.24.0)
-  glimr-api-client!
   govuk_design_system_formbuilder (= 5.13.0)
   govuk_notify_rails (~> 3.0)
   grover (= 1.2.8)
