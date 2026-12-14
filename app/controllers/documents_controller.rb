@@ -16,7 +16,7 @@ class DocumentsController < ApplicationController
           redirect_to current_step_path
         end
         format.json do
-          render json: {error: uploader.errors.first}, status: :unprocessable_entity
+          render json: {error: uploader.errors.first}, status: :unprocessable_content
         end
       end
     end
