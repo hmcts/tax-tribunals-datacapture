@@ -1,4 +1,6 @@
 require 'rest-client'
+require 'socket'
+require 'uri'
 
 module GlimrDirectApiClient
   module Api
@@ -45,7 +47,20 @@ module GlimrDirectApiClient
     # that uses the dotenv gem, then it will always fall through to the default
     # unless dotenv is included and required before this gem is loaded.
     def api_url
-      ENV.fetch('GLIMR_DIRECT_ENABLED', 'false') == 'true' ? ENV.fetch('GLIMR_DIRECT_API_URL') : ENV.fetch('GLIMR_API_URL')
+      ENV.fetch(api_url_source)
+    end
+
+    def api_url_source
+      ENV.fetch('GLIMR_DIRECT_ENABLED', 'false') == 'true' ? 'GLIMR_DIRECT_API_URL' : 'GLIMR_API_URL'
+    end
+
+    def log_timeout_dns(endpoint)
+      host = URI.parse(endpoint).hostname
+      context = "GLiMR timeout: source=#{api_url_source} host=#{host}"
+      addresses = Addrinfo.getaddrinfo(host, nil, nil, :STREAM, timeout: 2)
+      Rails.logger.warn("#{context} resolved_ips=#{addresses.map(&:ip_address).uniq.join(',')}")
+    rescue StandardError => e
+      Rails.logger.warn("#{context || 'GLiMR timeout:'} dns_error=#{e.class}")
     end
 
     def make_request(endpoint, body)
@@ -53,6 +68,7 @@ module GlimrDirectApiClient
       Rails.logger.debug { "GLIMR RESPONSE: #{response.body}" } if ENV.fetch('GLIMR_API_DEBUG', '') == 'true'
       parse_response(response.body)
     rescue RestClient::RequestTimeout
+      log_timeout_dns(endpoint) if ENV['GLIMR_TIMEOUT_DNS_DIAGNOSTICS'] == 'true'
       re_raise_error(message: 'timed out')
     rescue RestClient::ExceptionWithResponse => e
       if (400..599).cover?(e.http_code)
