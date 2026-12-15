@@ -7,6 +7,19 @@ def component = "application"
 def rubyBuilder = new uk.gov.hmcts.contino.RubyBuilder(this)
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
 
+def ensureRuby() {
+    sh label: 'Ensure project Ruby is installed', script: '''#!/bin/bash -l
+        set -e
+        source /usr/local/rvm/scripts/rvm
+        version="ruby-$(cat .ruby-version)"
+        if ! rvm use "$version" --default; then
+            rvm install "$version"
+            rvm use "$version" --default
+        fi
+        ruby --version
+    '''
+}
+
 def vaultOverrides = [
   'preview': 'aat',
 ]
@@ -94,14 +107,7 @@ withAzureKeyvault(
 
         before('build') {
             yarnBuilder.runYarn("--mutex network install --frozen-lockfile")
-            sh script:"""#!/bin/bash -l
-                set -e
-                set +x
-                source /usr/local/rvm/scripts/rvm
-                rvm install ruby-3.4.12
-                rvm use ruby-3.4.12 --default
-                ruby --version
-            """, label: 'Ruby version install'
+            ensureRuby()
         }
 
         before('test') {
@@ -109,6 +115,11 @@ withAzureKeyvault(
                 rubyBuilder.bundle("exec rails db:drop db:create db:schema:load")
             }
             rubyBuilder.bundle("install")
+        }
+
+        before('smoketest:preview') {
+            ensureRuby()
+            rubyBuilder.bundle('check || bundle install')
         }
 
         afterAlways('smoketest:preview') {
