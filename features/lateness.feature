@@ -16,7 +16,7 @@ Feature: In time feature
     Then I am taken to the lateness reason page
     When I choose the file requirements dropdown
     Then I see the dropdown information
-    When I click continue
+    When I submit a blank lateness reason
     Then I see the submission error message
     When I enter a valid reason
     Then I am taken to the user type page
@@ -25,7 +25,6 @@ Feature: In time feature
     When I select that I am not sure
     Then I am taken to the reasons page
     When I successfully upload a document to the reasons page
-    And I click continue
     Then I am taken to the user type page
 
   Scenario: Timeout test - should trigger

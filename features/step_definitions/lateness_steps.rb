@@ -34,6 +34,14 @@ Then("I see the dropdown information") do
   expect(lateness_reason_page.content).to have_file_requirements_dropdown_content
 end
 
+When("I submit a blank lateness reason") do
+  RSpec::Mocks.with_temporary_scope do
+    stub_uploader
+    continue_or_save_continue
+    lateness_reason_page.content.error.wait_until_error_heading_visible
+  end
+end
+
 Then("I see the submission error message") do
   expect(lateness_reason_page.content.error).to have_error_heading
 end
@@ -42,6 +50,7 @@ When("I enter a valid reason") do
   RSpec::Mocks.with_temporary_scope do
     stub_uploader
     lateness_reason_page.valid_submission
+    user_type_page.content.wait_until_appeal_header_visible
   end
 end
 
@@ -65,10 +74,10 @@ end
 
 When(/^I successfully upload a document to the reasons page$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     filename = 'features/support/sample_file/to_upload.jpg'
     lateness_reason_page.attach_file_to_uploader(filename)
     continue_or_save_continue
+    user_type_page.content.wait_until_appeal_header_visible
   end
 end

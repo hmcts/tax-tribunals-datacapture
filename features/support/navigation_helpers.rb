@@ -112,6 +112,7 @@ def complete_valid_closure_application
     continue_or_save_continue
     expect(check_answers_page.content).to have_header
     submit_check_your_answers
+    expect(page).to have_css('h1', text: I18n.t('dictionary.CYA_CONFIRMATION.confirmation.show.page_title'))
   end
 end
 
@@ -173,6 +174,7 @@ def complete_valid_appeal_application
     continue_or_save_continue
     expect(check_answers_page.content).to have_header
     submit_check_your_answers
+    expect(page).to have_css('h1', text: I18n.t('dictionary.CYA_CONFIRMATION.confirmation.show.page_title'))
   end
 end
 
