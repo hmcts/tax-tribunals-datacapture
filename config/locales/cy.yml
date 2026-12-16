@@ -740,9 +740,9 @@ cy:
       signed_out: "Wedi allgofnodi'n llwyddiannus. "
   document_upload:
     errors:
-      content_type: "Mae %{file_name} mewn fformat ni allwn dderbyn. Gallwch lwytho ffeiliau MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT neu RTF"
+      content_type: "Mae %{file_name} mewn fformat nad ydym yn ei dderbyn. Gallwch lwytho ffeiliau MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF, ODT, CSV, TIFF neu BMP."
       empty_file: "Mae %{file_name} yn wag. Uwchlwythwch ffeil sydd â chynnwys."
-      file_size: "Mae %{file_name} yn rhy fawr. Bydd angen ichi ailgyflwyno fersiwn sy'n llai na %{max_size} megabeit (MB)"
+      file_size: "Mae %{file_name} yn rhy fawr. Bydd angen ichi ailgyflwyno fersiwn o %{max_size} megabeit (MB) neu lai."
       invalid_characters: "Mae %{file_name} yn cynnwys nodau annilys. Peidiwch â defnyddio nodau fel £ neu ¬ yn enw'r ffeil"
       response_error: "Ni lwyddwyd i lwytho %{file_name}. Rhowch gynnig arall arni."
       virus_detected: "Mae gan %{file_name} firws. Bydd angen ichi ailgyflwyno copi sydd ddim yn cynnwys firws"
@@ -1296,16 +1296,15 @@ cy:
         </ul>
       file_list_html: |-
         <ul class="govuk-list govuk-list--bullet">
-          <li>Fformatau ffeiliau: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF</li>
+          <li>Fformatau ffeiliau: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF, ODT, CSV, TIFF, BMP</li>
           <li>Maint ffeil fesul dogfen: hyd at %{max_size} megabeit (MB)</li>
           <li>Ni ellir llwytho ffeiliau sydd wedi'u diogelu â chyfrinair</li>
           <li>Peidiwch â defnyddio’r nodau (penodol) hyn mewn enw ffeil - #, $, +, %, &, {}, [], <>,*, =, a ? Gall y rhain achosi problem wrth geisio uwchlwytho’r ffeil neu ddod o hyd i’r ffeil wedi i chi ei huwchlwytho</li>
           <li>Peidiwch â defnyddio bylchau neu atalnodau llawn ('.') ar ddechrau neu ddiwedd enw ffeil. Gall hyn achosi problem wrth geisio uwchlwytho’r ffeil neu ddod o hyd i’r ffeil wedi i chi ei uwchlwytho</li>
           <li>Os caiff nodau annilys eu defnyddio mewn enw ffeil, bydd y system yn ceisio tynnu'r rhain, gan olygu bydd enw’r ffeil a uwchlwythwyd yn newid ar y pwynt uwchlwytho. Gall problemau godi wrth geisio dod o hyd i’r ffeil wedi i chi ei huwchlwytho</li>
         </ul>
-      file_too_big: " mae'n rhy fawr. Bydd angen ichi ailgyflwyno fersiwn sy'n llai na XXX megabeit (MB)."
-      file_wrong_format: "Mae %{file_name} mewn fformat nad ydym yn ei derbyn. Gallwch lwytho ffeiliau MS Word, 
-      MS Excel, PDF, JPG, GIF, PNG, TXT neu RTF."
+      file_too_big: " mae'n rhy fawr. Bydd angen ichi ailgyflwyno fersiwn o XXX megabeit (MB) neu lai."
+      file_wrong_format: " – mae'r ffeil mewn fformat nad ydym yn ei dderbyn. Gallwch lwytho ffeiliau MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF, ODT, CSV, TIFF neu BMP."
       footer: "Ni allwch lwytho ffeiliau gweithredu (.exe), ffeiliau zip neu ffeiliau archif eraill oherwydd y risg o firws. "
       header: "Gofynion llwytho ffeil"
       no_uploaded_files: "Nid oes ffeiliau wedi cael eu llwytho"

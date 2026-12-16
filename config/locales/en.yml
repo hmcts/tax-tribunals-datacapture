@@ -1469,7 +1469,7 @@ en:
       file_warning: You cannot view a document once it has been uploaded nor view a document to be removed. Please check documents prior to upload.
       file_list_html: |
         <ul class="govuk-list govuk-list--bullet">
-          <li>File formats: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF</li>
+          <li>File formats: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF, ODT, CSV, TIFF, BMP</li>
           <li>File size per document: up to %{max_size} megabytes (MB)</li>
           <li>Files cannot be password protected</li>
           <li>Do not use the following (reserved) characters in the filename - #, $, +, %, &, {}, [], <>,*, =, and ? as these may result in a problem uploading the file or retrieving the file once uploaded</li>
@@ -1497,8 +1497,8 @@ en:
       remove_file: Remove
       cancel_upload: Cancel
       confirm_cancel_upload: Are you sure you want to cancel this upload?
-      file_wrong_format: " is in a format we don't accept. You can upload JPG, PNG, GIF, PDF, Word or Excel files."
-      file_too_big: " is too big. You will need to resubmit a smaller version, less than XXX megabytes (MB)."
+      file_wrong_format: " is in a format we don't accept. You can upload JPG, PNG, GIF, PDF, TXT, RTF, ODT, CSV, TIFF, BMP, Word or Excel files."
+      file_too_big: " is too big. You will need to resubmit a smaller version, XXX megabytes (MB) or less."
       confirm_delete: Are you sure you want to remove this file?
     letter_upload:
       lead_text: *tax_tribunal_independent
@@ -1615,9 +1615,9 @@ en:
     errors:
       empty_file: "%{file_name} is empty. Upload a file with content."
       file_size: "%{file_name} is too big. You will need to resubmit a smaller version,
-        less than %{max_size} megabytes (MB)"
+        %{max_size} megabytes (MB) or less."
       content_type: "%{file_name} is in a format we don't accept. You can upload MS Word,
-      MS Excel, PDF, JPG, GIF, PNG, TXT or RTF files."
+        MS Excel, PDF, JPG, GIF, PNG, TXT, RTF, ODT, CSV, TIFF or BMP files."
       invalid_characters: "%{file_name} contains invalid characters. Please do not use
         characters like £ or ¬ in the file name"
       virus_detected: "%{file_name} has a virus. You will need to resubmit a virus
