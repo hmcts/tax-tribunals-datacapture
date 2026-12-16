@@ -47,9 +47,11 @@ RSpec.describe DocumentsController do
     file.content_type = 'application/pdf'
     upload(:json)
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.parsed_body.dig('error', 'attribute')).to eq('content_type')
+    message = I18n.t!('document_upload.errors.content_type', locale:, file_name: 'sample.pdf')
+    expect(response.parsed_body).to eq('error' => message)
     expect(scanner).not_to have_received(:scan)
-    expect(storage).not_to have_received(:create_block_blob)
+    expect(Uploader).not_to have_received(:list_files)
+    expect(Azure::Storage::Blob::BlobService).not_to have_received(:create)
   end
 
   languages = [:en, :cy].freeze
@@ -66,7 +68,7 @@ RSpec.describe DocumentsController do
             upload(:json)
             expect(storage).not_to have_received(:create_block_blob)
             expect(response).to have_http_status(:unprocessable_entity)
-            expect(response.parsed_body.dig('error', 'type')).to eq(message)
+            expect(response.parsed_body).to eq('error' => message)
           end
 
           it 'returns the HTML fallback to the upload step with an alert' do
