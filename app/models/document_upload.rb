@@ -131,7 +131,6 @@ class DocumentUpload
   end
 
   def validate
-    add_error(:invalid_characters) unless valid_characters?
     size = file_size
     add_error(:empty_file) if size.zero?
     add_error(:file_size) if size > MAX_FILE_SIZE.megabytes
@@ -140,7 +139,10 @@ class DocumentUpload
     add_error(:content_type) unless extensions.include?(extension)
     return if errors.any?
 
-    add_error(:content_type) unless UploadContentType.compatible?(tempfile, extension)
+    return add_error(:content_type) unless UploadContentType.compatible?(tempfile, extension)
+
+    # Resolving a unique filename queries storage, so finish local checks first.
+    add_error(:invalid_characters) unless valid_characters?
   rescue ArgumentError
     add_error(:invalid_characters)
   end

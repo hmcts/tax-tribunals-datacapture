@@ -122,11 +122,21 @@ RSpec.describe DocumentUpload do
       end
     end
 
+    it 'rejects a dropped package before looking up filenames in storage' do
+      upload = described_class.new(file, filename: 'Homebrew.pkg', content_type: 'application/octet-stream',
+                                         collection_ref: '123', document_key:)
+
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:content_type)
+      expect(Uploader).not_to have_received(:list_files)
+    end
+
     it 'rejects JPEG bytes even when the supplied type and filename both claim PDF' do
       upload = described_class.new(file, filename: 'letter.pdf', content_type: 'application/pdf')
 
       expect(upload).not_to be_valid
       expect(upload.errors).to have_key(:content_type)
+      expect(Uploader).not_to have_received(:list_files)
     end
 
     [
@@ -181,6 +191,7 @@ RSpec.describe DocumentUpload do
 
       expect(upload).not_to be_valid
       expect(upload.errors).to have_key(:empty_file)
+      expect(Uploader).not_to have_received(:list_files)
     end
 
     it 'accepts a file exactly at the size limit' do
@@ -195,6 +206,7 @@ RSpec.describe DocumentUpload do
 
       expect(subject).not_to be_valid
       expect(subject.errors).to have_key(:file_size)
+      expect(Uploader).not_to have_received(:list_files)
     end
 
     context 'when file is not valid due to content type' do
@@ -209,12 +221,12 @@ RSpec.describe DocumentUpload do
 
     context 'file is checked for ascii-characters' do
       before do
-        allow(subject).to receive(:original_filename).and_return('invalid £ name.txt')
+        allow(subject).to receive(:original_filename).and_return('invalid £ name.jpg')
       end
 
       it 'should change the name' do
         subject.valid?
-        expect(subject.file_name).to eq('invalid * name.txt')
+        expect(subject.file_name).to eq('invalid * name.jpg')
       end
     end
 
