@@ -1,42 +1,20 @@
 #!/bin/sh
 
-sed -i 's/LocalSocketGroup clamav/LocalSocketGroup appgroup/g' /etc/clamav/clamd.conf
-sed -i 's/User clamav/User root/g' /etc/clamav/clamd.conf
-clamd
+set -e
 
-PHUSION_SERVICE="${PHUSION:-false}"
-case ${PHUSION_SERVICE} in
-true)
-      cd /home/app/
-      case ${DOCKER_STATE} in
-        migrate)
-          echo "Running migrate"
-          bundle exec rake db:migrate
-          ;;
-        create)
-          echo "Running create"
-          bundle exec rake db:create
-          bundle exec rake db:migrate
-          bundle exec rake db:seed
-          ;;
-      esac
-    echo "running as service"
-    bundle exec puma -p $PUMA_PORT
+case "$DOCKER_STATE" in
+  migrate)
+    bundle exec rake db:migrate
     ;;
-*)
-      case ${DOCKER_STATE} in
-        migrate)
-          echo "Running migrate"
-          bundle exec rake db:migrate
-          ;;
-        create)
-          echo "Running create"
-          bundle exec rake db:create
-          bundle exec rake db:migrate
-          bundle exec rake db:seed
-          ;;
-      esac
-    echo "normal startup"
-    bundle exec puma -p $PUMA_PORT
+  create)
+    bundle exec rake db:create
+    bundle exec rake db:migrate
+    bundle exec rake db:seed
     ;;
 esac
+
+if [ "$RAILS_ENV" = development ] && [ "$SCAN_LOCAL_UPLOADS" != true ]; then
+  exec bundle exec puma -p "$PUMA_PORT"
+fi
+
+exec ruby bin/supervise_server

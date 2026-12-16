@@ -4,7 +4,8 @@ require 'time'
 class UploadVirusScanner
   EXECUTABLE = '/usr/bin/clamdscan'.freeze
   TIMEOUT_SECONDS = 10
-  MAX_SIGNATURE_AGE = 72.hours
+  # The container readiness scan also runs before Rails loads.
+  MAX_SIGNATURE_AGE = 72 * 60 * 60
   POLL_INTERVAL = 0.02
   MAX_OUTPUT_BYTES = 4096
   DETECTION_STATUS = 1

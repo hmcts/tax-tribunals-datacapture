@@ -1,0 +1,85 @@
+require_relative '../app/services/upload_virus_scanner'
+
+# Supervise the Rails server and ClamAV. Workers and scheduled jobs use separate entrypoints.
+
+# Only allow HMCTS mirrors. An unknown name must not fall back to a public server.
+mirror = {
+  'sandbox' => 'https://clamav-mirror.sandbox.platform.hmcts.net',
+  'platform' => 'https://clamav-mirror.platform.hmcts.net'
+}.fetch(ENV.fetch('CLAMAV_MIRROR', 'sandbox'))
+
+# Run FreshClam once before clamd starts, retrying while the mirror is unavailable.
+# Track each attempt so shutdown can interrupt an in-progress download.
+def bootstrap(updater, children)
+  loop do
+    pid = Process.spawn(*updater)
+    children[pid] = 'freshclam'
+    status = Process.wait2(pid).last
+    children.delete(pid)
+    return if status.success?
+
+    warn 'ClamAV signature bootstrap failed; retrying in 30 seconds'
+    sleep 30
+  end
+end
+
+# A listening socket alone does not prove that clamd can scan uploads. Use the
+# upload scanner to check signature freshness and scan harmless synthetic data.
+def start_scanner(children)
+  daemon = Process.spawn({ 'TZ' => 'UTC', 'LC_ALL' => 'C' }, 'clamd')
+  children[daemon] = 'clamd'
+  until UploadVirusScanner.scan('Rails startup check') == :clean
+    if Process.waitpid(daemon, Process::WNOHANG)
+      children.delete(daemon)
+      abort 'clamd exited during startup'
+    end
+
+    sleep 2
+  end
+end
+
+# Signal all remaining children before waiting for them to exit.
+def stop_children(children)
+  children.each_key do |pid|
+    Process.kill('TERM', pid)
+  rescue Errno::ESRCH
+    # Already exited.
+  end
+  Process.waitall
+end
+
+children = {}
+# Let the ensure block shut down the children when Kubernetes terminates the pod.
+['INT', 'TERM'].each { |signal| Signal.trap(signal) { exit } }
+
+# Both FreshClam invocations use the same private configuration. Checks is the
+# number of checks per day, not a clock time or an interval in hours.
+Tempfile.create('freshclam') do |config|
+  config.write(<<~CONFIG)
+    DatabaseDirectory /var/lib/clamav
+    PrivateMirror #{mirror}
+    TestDatabases yes
+    Checks 1
+    LogTime yes
+  CONFIG
+  config.close
+  updater = ['freshclam', "--config-file=#{config.path}", '--no-dns']
+
+  begin
+    # Keep Puma's HTTP probes unavailable until the scanner is ready.
+    bootstrap(updater, children)
+    start_scanner(children)
+
+    # Keep FreshClam in the foreground so we can supervise it. Notify clamd
+    # when new signatures are available so it can reload without restarting.
+    children[Process.spawn(*updater, '--daemon', '--foreground', '--daemon-notify=/etc/clamav/clamd.conf')] = 'freshclam'
+    children[Process.spawn('bundle', 'exec', 'puma', '-p', ENV.fetch('PUMA_PORT'))] = 'Puma'
+
+    # All three processes are required. If any exits, stop the others and
+    # fail the container so Kubernetes can restart it.
+    pid, status = Process.wait2
+    abort "#{children.delete(pid)} exited unexpectedly: #{status}"
+  ensure
+    stop_children(children)
+  end
+end
