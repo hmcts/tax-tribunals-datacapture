@@ -1470,7 +1470,7 @@ en:
       file_list_html: |
         <ul class="govuk-list govuk-list--bullet">
           <li>File formats: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF</li>
-          <li>File size per document: up to 20 megabytes (MB)</li>
+          <li>File size per document: up to %{max_size} megabytes (MB)</li>
           <li>Files cannot be password protected</li>
           <li>Do not use the following (reserved) characters in the filename - #, $, +, %, &, {}, [], <>,*, =, and ? as these may result in a problem uploading the file or retrieving the file once uploaded</li>
           <li>Do not use spaces and full stops ('.') at the start or end of the filename as this may result in a problem uploading the file or retrieving the file once uploaded</li>

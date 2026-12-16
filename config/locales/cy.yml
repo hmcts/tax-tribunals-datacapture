@@ -1295,7 +1295,7 @@ cy:
       file_list_html: |-
         <ul class="govuk-list govuk-list--bullet">
           <li>Fformatau ffeiliau: MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT, RTF</li>
-          <li>Maint ffeil fesul dogfen: hyd at 20 megabeit (MB)</li>
+          <li>Maint ffeil fesul dogfen: hyd at %{max_size} megabeit (MB)</li>
           <li>Ni ellir llwytho ffeiliau sydd wedi'u diogelu â chyfrinair</li>
           <li>Peidiwch â defnyddio’r nodau (penodol) hyn mewn enw ffeil - #, $, +, %, &, {}, [], <>,*, =, a ? Gall y rhain achosi problem wrth geisio uwchlwytho’r ffeil neu ddod o hyd i’r ffeil wedi i chi ei huwchlwytho</li>
           <li>Peidiwch â defnyddio bylchau neu atalnodau llawn ('.') ar ddechrau neu ddiwedd enw ffeil. Gall hyn achosi problem wrth geisio uwchlwytho’r ffeil neu ddod o hyd i’r ffeil wedi i chi ei uwchlwytho</li>

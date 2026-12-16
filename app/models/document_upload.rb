@@ -12,28 +12,26 @@ class DocumentUpload
 
   attr_accessor :errors
 
-  # TODO: decide on the final allowed max size and content types
-  #
   MAX_FILE_SIZE = 20 # MB
-  ALLOWED_CONTENT_TYPES = [
-    'application/pdf',
-    'application/msword',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.oasis.opendocument.text',
-    'application/rtf',
-    'text/plain',
-    'text/rtf',
-    'text/csv',
-    'image/gif',
-    'image/jpeg',
-    'image/pjpeg',
-    'image/png',
-    'image/tiff',
-    'image/bmp',
-    'image/x-bitmap'
-  ].freeze
+  ALLOWED_CONTENT_TYPES = {
+    'application/pdf' => %w[.pdf],
+    'application/msword' => %w[.doc],
+    'application/vnd.ms-excel' => %w[.xls],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => %w[.docx],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => %w[.xlsx],
+    'application/vnd.oasis.opendocument.text' => %w[.odt],
+    'application/rtf' => %w[.rtf],
+    'text/plain' => %w[.txt],
+    'text/rtf' => %w[.rtf],
+    'text/csv' => %w[.csv],
+    'image/gif' => %w[.gif],
+    'image/jpeg' => %w[.jpg .jpeg],
+    'image/pjpeg' => %w[.jpg .jpeg],
+    'image/png' => %w[.png],
+    'image/tiff' => %w[.tif .tiff],
+    'image/bmp' => %w[.bmp],
+    'image/x-bitmap' => %w[.bmp]
+  }.transform_values(&:freeze).freeze
 
   def initialize(obj, document_key: nil, content_type: nil, filename: nil, collection_ref: nil)
     raise ArgumentError.new('Must receive an IO object') unless obj.respond_to?(:read)
@@ -134,7 +132,7 @@ class DocumentUpload
   def validate
     add_error(:invalid_characters) unless valid_characters?
     add_error(:file_size) if file_size > MAX_FILE_SIZE.megabytes
-    add_error(:content_type) unless content_type.downcase.in?(ALLOWED_CONTENT_TYPES)
+    add_error(:content_type) unless ALLOWED_CONTENT_TYPES.key?(content_type.downcase)
   rescue ArgumentError
     add_error(:invalid_characters)
   end

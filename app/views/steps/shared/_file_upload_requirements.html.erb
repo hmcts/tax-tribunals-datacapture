@@ -5,7 +5,7 @@
       </span>
   </summary>
   <div class="govuk-details__text" aria-hidden="true">
-    <%= t 'shared.file_upload.file_list_html' %>
+    <%= t 'shared.file_upload.file_list_html', max_size: DocumentUpload::MAX_FILE_SIZE %>
     <p class="govuk-body"><%= t 'shared.file_upload.footer' %></p>
   </div>
 </details>
