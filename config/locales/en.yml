@@ -1520,6 +1520,7 @@ en:
     messages:
       blank: Please enter an answer
       file_size: File too big
+      empty_file: File is empty
       content_type: Unsupported file type
       invalid_characters: Invalid file name
       response_error: Response error
@@ -1612,6 +1613,7 @@ en:
         <a class="govuk-footer__link govuk-footer__copyright-logo" href="https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/">© Crown copyright</a>
   document_upload:
     errors:
+      empty_file: "%{file_name} is empty. Upload a file with content."
       file_size: "%{file_name} is too big. You will need to resubmit a smaller version,
         less than %{max_size} megabytes (MB)"
       content_type: "%{file_name} is in a format we don't accept. You can upload MS Word,

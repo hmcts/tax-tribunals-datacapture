@@ -741,6 +741,7 @@ cy:
   document_upload:
     errors:
       content_type: "Mae %{file_name} mewn fformat ni allwn dderbyn. Gallwch lwytho ffeiliau MS Word, MS Excel, PDF, JPG, GIF, PNG, TXT neu RTF"
+      empty_file: "Mae %{file_name} yn wag. Uwchlwythwch ffeil sydd â chynnwys."
       file_size: "Mae %{file_name} yn rhy fawr. Bydd angen ichi ailgyflwyno fersiwn sy'n llai na %{max_size} megabeit (MB)"
       invalid_characters: "Mae %{file_name} yn cynnwys nodau annilys. Peidiwch â defnyddio nodau fel £ neu ¬ yn enw'r ffeil"
       response_error: "Ni lwyddwyd i lwytho %{file_name}. Rhowch gynnig arall arni."
@@ -784,6 +785,7 @@ cy:
         too_long: "Mae'r cyfeiriad e-bost yn rhy hir (caniateir hyd at 256 o nodau)"
       expired: "wedi dirwyn i ben, gofynnwch am un newydd"
       file_size: "Mae'r ffeil yn rhy fawr"
+      empty_file: "Mae'r ffeil yn wag"
       invalid_characters: "Enw ffeil annilys"
       not_found: "nis darganfuwyd"
       not_locked: "heb ei gloi"

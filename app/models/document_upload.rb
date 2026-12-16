@@ -131,10 +131,17 @@ class DocumentUpload
 
   def validate
     add_error(:invalid_characters) unless valid_characters?
-    add_error(:file_size) if file_size > MAX_FILE_SIZE.megabytes
-    add_error(:content_type) unless ALLOWED_CONTENT_TYPES.key?(content_type.downcase)
+    size = file_size
+    add_error(:empty_file) if size.zero?
+    add_error(:file_size) if size > MAX_FILE_SIZE.megabytes
+    add_error(:content_type) unless valid_content_type?
   rescue ArgumentError
     add_error(:invalid_characters)
+  end
+
+  def valid_content_type?
+    extensions = ALLOWED_CONTENT_TYPES.fetch(content_type.to_s.downcase, [])
+    extensions.include?(File.extname(original_filename).downcase)
   end
 
   def add_error(code)

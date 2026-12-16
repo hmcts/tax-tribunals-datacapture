@@ -122,16 +122,26 @@ RSpec.describe DocumentUpload do
       end
     end
 
-    it 'currently accepts a JPEG with a mismatched extension' do
-      allow(file).to receive(:original_filename).and_return('image.pdf')
+    it 'matches the final extension case-insensitively' do
+      allow(file).to receive(:original_filename).and_return('my.image.JpG')
 
       expect(subject).to be_valid
     end
 
-    it 'currently accepts an empty file with an allowed MIME type' do
+    %w[image.pdf image.jpg.zip image image. .jpg].each do |filename|
+      it "rejects #{filename} for a supplied JPEG MIME type" do
+        allow(file).to receive(:original_filename).and_return(filename)
+
+        expect(subject).not_to be_valid
+        expect(subject.errors).to have_key(:content_type)
+      end
+    end
+
+    it 'rejects an empty file with an allowed MIME type' do
       allow(file.tempfile).to receive(:size).and_return(0)
 
-      expect(subject).to be_valid
+      expect(subject).not_to be_valid
+      expect(subject.errors).to have_key(:empty_file)
     end
 
     it 'accepts a file exactly at the size limit' do
@@ -169,6 +179,8 @@ RSpec.describe DocumentUpload do
     end
 
     context 'file is valid with welsh characters' do
+      let(:content_type) { 'text/plain' }
+
       before do
         allow(subject).to receive(:original_filename).and_return('invalid âêîôûÚÙŵŷ name.txt')
       end
