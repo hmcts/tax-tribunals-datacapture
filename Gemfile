@@ -12,6 +12,7 @@ gem "valid_email2"
 gem 'govuk_design_system_formbuilder', "5.13.0"
 gem 'govuk_notify_rails', '~> 3.0'
 gem 'jquery-rails'
+gem 'marcel', '~> 1.2'
 gem 'nokogiri', '>= 1.18.3'
 gem 'pg'
 gem 'pry-rails'

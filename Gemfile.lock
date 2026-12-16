@@ -721,6 +721,7 @@ DEPENDENCIES
   listen
   lograge
   logstash-event
+  marcel (~> 1.2)
   mimemagic (~> 0.4.0)
   mutant-license (= 0.1.1.2.1739399027284447558325915053311580324856.4)!
   mutant-rspec

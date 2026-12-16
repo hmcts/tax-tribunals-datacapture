@@ -115,11 +115,39 @@ RSpec.describe DocumentUpload do
         extensions.each do |extension|
           it "accepts a #{extension} filename" do
             allow(file).to receive(:original_filename).and_return("document#{extension}")
+            allow(Marcel::MimeType).to receive(:for).with(file.tempfile).and_return(mime_type)
 
             expect(subject).to be_valid
           end
         end
       end
+    end
+
+    it 'rejects JPEG bytes even when the supplied type and filename both claim PDF' do
+      upload = described_class.new(file, filename: 'letter.pdf', content_type: 'application/pdf')
+
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:content_type)
+    end
+
+    it 'rejects unknown binary data presented as a JPEG' do
+      upload = described_class.new(StringIO.new("\x00\x01\x02".b), filename: 'photo.jpg', content_type: 'image/jpeg')
+
+      expect(upload).not_to be_valid
+    end
+
+    it 'accepts a JPEG alias and leaves the complete file available for upload' do
+      bytes = file.tempfile.read
+      upload = described_class.new(file, content_type: 'image/pjpeg')
+
+      expect(upload).to be_valid
+      expect(file.tempfile.read).to eq(bytes)
+    end
+
+    it 'rejects known non-text content presented as plain text' do
+      upload = described_class.new(file, filename: 'report.txt', content_type: 'text/plain')
+
+      expect(upload).not_to be_valid
     end
 
     it 'matches the final extension case-insensitively' do
@@ -152,6 +180,7 @@ RSpec.describe DocumentUpload do
 
     it 'rejects a file one byte over the size limit' do
       allow(file.tempfile).to receive(:size).and_return(described_class::MAX_FILE_SIZE.megabytes + 1)
+      expect(Marcel::MimeType).not_to receive(:for)
 
       expect(subject).not_to be_valid
       expect(subject.errors).to have_key(:file_size)
@@ -179,10 +208,8 @@ RSpec.describe DocumentUpload do
     end
 
     context 'file is valid with welsh characters' do
-      let(:content_type) { 'text/plain' }
-
       before do
-        allow(subject).to receive(:original_filename).and_return('invalid âêîôûÚÙŵŷ name.txt')
+        allow(subject).to receive(:original_filename).and_return('invalid âêîôûÚÙŵŷ name.jpg')
       end
 
       it 'should be valid' do

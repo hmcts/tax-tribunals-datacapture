@@ -134,14 +134,14 @@ class DocumentUpload
     size = file_size
     add_error(:empty_file) if size.zero?
     add_error(:file_size) if size > MAX_FILE_SIZE.megabytes
-    add_error(:content_type) unless valid_content_type?
+    extension = File.extname(original_filename).downcase
+    extensions = ALLOWED_CONTENT_TYPES.fetch(content_type.to_s.downcase, [])
+    add_error(:content_type) unless extensions.include?(extension)
+    return if errors.any?
+
+    add_error(:content_type) unless UploadContentType.compatible?(tempfile, extension)
   rescue ArgumentError
     add_error(:invalid_characters)
-  end
-
-  def valid_content_type?
-    extensions = ALLOWED_CONTENT_TYPES.fetch(content_type.to_s.downcase, [])
-    extensions.include?(File.extname(original_filename).downcase)
   end
 
   def add_error(code)
