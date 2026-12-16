@@ -15,6 +15,28 @@ end
 RSpec.describe GlimrDirectApiClient::Api do
   let(:subject) { DummyClass.new }
 
+  context 'with the preview stub enabled' do
+    before do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with('GLIMR_PREVIEW_STUB').and_return('true')
+      expect(RestClient::Request).not_to receive(:execute)
+    end
+
+    it 'reports GLiMR as available' do
+      expect(GlimrDirectApiClient::Available.call).to be_available
+    end
+
+    it 'returns a unique synthetic case reference and confirmation code' do
+      params = { jurisdictionId: 8, onlineMappingCode: 'test' }
+      first = GlimrDirectApiClient::RegisterNewCase.call(params).response_body
+      second = GlimrDirectApiClient::RegisterNewCase.call(params).response_body
+
+      expect(first).to include(tribunalCaseNumber: a_string_starting_with('PREVIEW/'),
+                               confirmationCode: a_string_matching(/\A[0-9A-F]{6}\z/))
+      expect(second[:tribunalCaseNumber]).not_to eq(first[:tribunalCaseNumber])
+    end
+  end
+
   describe '#post' do
     let(:body) { { response: 'response' } }
 
@@ -43,6 +65,11 @@ RSpec.describe GlimrDirectApiClient::Api do
     it 'sets the response_body from the #post call' do
       subject.post
       expect(subject.response_body).to eq({ response: 'response' })
+    end
+
+    it 'raises Unavailable when GLiMR returns HTTP 404' do
+      stub_request(:post, /endpoint$/).to_return(status: 404)
+      expect { subject.post }.to raise_error(GlimrDirectApiClient::Unavailable, '404')
     end
 
     context 'timeout' do

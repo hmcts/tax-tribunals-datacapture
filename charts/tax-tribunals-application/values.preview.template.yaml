@@ -75,6 +75,7 @@ base:
           alias: TEST_ENV_ID
   environment:
     CLAMAV_MIRROR: 'sandbox'
+    GLIMR_PREVIEW_STUB: "true"
     GLIMR_TIMEOUT_DNS_DIAGNOSTICS: "true"
     DB_HOST: "tax-tribunals-preview.postgres.database.azure.com"
     DB_USERNAME: "hmcts"
@@ -165,6 +166,7 @@ sidekiq:
         - name: test-loading-env-v1
           alias: TEST_ENV_ID
   environment:
+    GLIMR_PREVIEW_STUB: "true"
     DB_HOST: "tax-tribunals-preview.postgres.database.azure.com"
     DB_USERNAME: "hmcts"
     DB_NAME: "pr-${CHANGE_ID}"
@@ -248,6 +250,7 @@ job:
         - name: test-loading-env-v1
           alias: TEST_ENV_ID
   environment:
+    GLIMR_PREVIEW_STUB: "true"
     DB_HOST: "tax-tribunals-preview.postgres.database.azure.com"
     DB_USERNAME: "hmcts"
     DB_NAME: "pr-${CHANGE_ID}"
