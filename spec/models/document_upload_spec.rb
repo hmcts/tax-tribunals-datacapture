@@ -113,17 +113,10 @@ RSpec.describe DocumentUpload do
         let(:content_type) { mime_type }
 
         extensions.each do |extension|
-          it "accepts a #{extension} filename" do
-            allow(file).to receive(:original_filename).and_return("document#{extension}")
-            if ['.txt', '.csv'].include?(extension)
-              allow(file).to receive(:tempfile).and_return(StringIO.new("Item,Quantity\nTest,2\n"))
-            end
-            allow(Marcel::MimeType).to receive(:for).with(file.tempfile).and_return(mime_type)
-            if ['.doc', '.xls'].include?(extension)
-              allow(UploadOle).to receive(:compatible?).with(file.tempfile, extension).and_return(true)
-            end
+          context "with a #{extension} file" do
+            let(:file_path) { "uploads/sample#{extension}" }
 
-            expect(subject).to be_valid
+            it { is_expected.to be_valid }
           end
         end
       end
@@ -136,10 +129,22 @@ RSpec.describe DocumentUpload do
       expect(upload.errors).to have_key(:content_type)
     end
 
-    it 'rejects unknown binary data presented as a JPEG' do
-      upload = described_class.new(StringIO.new("\x00\x01\x02".b), filename: 'photo.jpg', content_type: 'image/jpeg')
+    [
+      ['unknown.bin', 'photo.jpg', 'image/jpeg'],
+      ['unknown.bin', 'report.csv', 'text/csv'],
+      ['sample.html', 'report.txt', 'text/plain'],
+      ['ordinary.zip', 'letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      ['sample.xlsx', 'letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      ['sample.docx', 'report.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+      ['sample.xls', 'letter.doc', 'application/msword'],
+      ['sample.doc', 'report.xls', 'application/vnd.ms-excel']
+    ].each do |sample, filename, mime_type|
+      it "rejects #{sample} presented as #{filename}" do
+        upload = described_class.new(fixture_file_upload("uploads/#{sample}", mime_type), filename:)
 
-      expect(upload).not_to be_valid
+        expect(upload).not_to be_valid
+        expect(upload.errors).to have_key(:content_type)
+      end
     end
 
     it 'accepts a JPEG alias and leaves the complete file available for upload' do
@@ -172,10 +177,10 @@ RSpec.describe DocumentUpload do
     end
 
     it 'rejects an empty file with an allowed MIME type' do
-      allow(file.tempfile).to receive(:size).and_return(0)
+      upload = described_class.new(fixture_file_upload('uploads/empty.txt', 'text/plain'))
 
-      expect(subject).not_to be_valid
-      expect(subject.errors).to have_key(:empty_file)
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:empty_file)
     end
 
     it 'accepts a file exactly at the size limit' do
