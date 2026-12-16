@@ -1,15 +1,14 @@
 class UploadContentType
-  # Marcel cannot distinguish these formats by signature alone.
-  AMBIGUOUS_TYPES = {
-    'application/x-ole-storage' => ['.doc', '.xls'],
-    'application/octet-stream' => ['.txt', '.csv']
-  }.freeze
+  TEXT_TYPES = ['text/plain', 'text/csv', 'application/octet-stream'].freeze
+  TEXT_EXTENSIONS = ['.txt', '.csv'].freeze
 
   def self.compatible?(file, extension)
     file.rewind
     detected = Marcel::MimeType.for(file)
-    extensions = DocumentUpload::ALLOWED_CONTENT_TYPES.fetch(detected) { AMBIGUOUS_TYPES.fetch(detected, []) }
-    extensions.include?(extension)
+    return TEXT_TYPES.include?(detected) && UploadText.valid?(file) if TEXT_EXTENSIONS.include?(extension)
+    return ['.doc', '.xls'].include?(extension) if detected == 'application/x-ole-storage'
+
+    DocumentUpload::ALLOWED_CONTENT_TYPES.fetch(detected, []).include?(extension)
   ensure
     file.rewind
   end

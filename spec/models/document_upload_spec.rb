@@ -115,6 +115,9 @@ RSpec.describe DocumentUpload do
         extensions.each do |extension|
           it "accepts a #{extension} filename" do
             allow(file).to receive(:original_filename).and_return("document#{extension}")
+            if ['.txt', '.csv'].include?(extension)
+              allow(file).to receive(:tempfile).and_return(StringIO.new("Item,Quantity\nTest,2\n"))
+            end
             allow(Marcel::MimeType).to receive(:for).with(file.tempfile).and_return(mime_type)
 
             expect(subject).to be_valid
