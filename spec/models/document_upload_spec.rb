@@ -83,23 +83,68 @@ RSpec.describe DocumentUpload do
     end
   end
 
+  describe 'ALLOWED_CONTENT_TYPES' do
+    it 'maps the supported MIME types and aliases to their extensions' do
+      expect(described_class::ALLOWED_CONTENT_TYPES).to eq(
+        'application/pdf' => %w[.pdf],
+        'application/msword' => %w[.doc],
+        'application/vnd.ms-excel' => %w[.xls],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => %w[.docx],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => %w[.xlsx],
+        'application/vnd.oasis.opendocument.text' => %w[.odt],
+        'application/rtf' => %w[.rtf],
+        'text/plain' => %w[.txt],
+        'text/rtf' => %w[.rtf],
+        'text/csv' => %w[.csv],
+        'image/gif' => %w[.gif],
+        'image/jpeg' => %w[.jpg .jpeg],
+        'image/pjpeg' => %w[.jpg .jpeg],
+        'image/png' => %w[.png],
+        'image/tiff' => %w[.tif .tiff],
+        'image/bmp' => %w[.bmp],
+        'image/x-bitmap' => %w[.bmp]
+      )
+    end
+  end
+
   context '#valid?' do
-    context 'when file is valid' do
-      it 'should return true' do
-        expect(subject.valid?).to eq(true)
+    described_class::ALLOWED_CONTENT_TYPES.each do |mime_type, extensions|
+      context "when the supplied MIME type is #{mime_type}" do
+        let(:content_type) { mime_type }
+
+        extensions.each do |extension|
+          it "accepts a #{extension} filename" do
+            allow(file).to receive(:original_filename).and_return("document#{extension}")
+
+            expect(subject).to be_valid
+          end
+        end
       end
     end
 
-    context 'when file is not valid due to file size' do
-      before do
-        allow(file.tempfile).to receive(:size).and_return(100.megabytes)
-      end
+    it 'currently accepts a JPEG with a mismatched extension' do
+      allow(file).to receive(:original_filename).and_return('image.pdf')
 
-      it 'should not be valid' do
-        expect(subject).to receive(:add_error).with(:file_size).and_call_original
-        expect(subject.valid?).to eq(false)
-        expect(subject.errors).not_to be_empty
-      end
+      expect(subject).to be_valid
+    end
+
+    it 'currently accepts an empty file with an allowed MIME type' do
+      allow(file.tempfile).to receive(:size).and_return(0)
+
+      expect(subject).to be_valid
+    end
+
+    it 'accepts a file exactly at the size limit' do
+      allow(file.tempfile).to receive(:size).and_return(described_class::MAX_FILE_SIZE.megabytes)
+
+      expect(subject).to be_valid
+    end
+
+    it 'rejects a file one byte over the size limit' do
+      allow(file.tempfile).to receive(:size).and_return(described_class::MAX_FILE_SIZE.megabytes + 1)
+
+      expect(subject).not_to be_valid
+      expect(subject.errors).to have_key(:file_size)
     end
 
     context 'when file is not valid due to content type' do
