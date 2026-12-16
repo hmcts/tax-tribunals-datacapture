@@ -14,23 +14,23 @@ class DocumentUpload
 
   MAX_FILE_SIZE = 20 # MB
   ALLOWED_CONTENT_TYPES = {
-    'application/pdf' => %w[.pdf],
-    'application/msword' => %w[.doc],
-    'application/vnd.ms-excel' => %w[.xls],
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => %w[.docx],
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => %w[.xlsx],
-    'application/vnd.oasis.opendocument.text' => %w[.odt],
-    'application/rtf' => %w[.rtf],
-    'text/plain' => %w[.txt],
-    'text/rtf' => %w[.rtf],
-    'text/csv' => %w[.csv],
-    'image/gif' => %w[.gif],
-    'image/jpeg' => %w[.jpg .jpeg],
-    'image/pjpeg' => %w[.jpg .jpeg],
-    'image/png' => %w[.png],
-    'image/tiff' => %w[.tif .tiff],
-    'image/bmp' => %w[.bmp],
-    'image/x-bitmap' => %w[.bmp]
+    'application/pdf' => ['.pdf'],
+    'application/msword' => ['.doc'],
+    'application/vnd.ms-excel' => ['.xls'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['.docx'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['.xlsx'],
+    'application/vnd.oasis.opendocument.text' => ['.odt'],
+    'application/rtf' => ['.rtf'],
+    'text/plain' => ['.txt'],
+    'text/rtf' => ['.rtf'],
+    'text/csv' => ['.csv'],
+    'image/gif' => ['.gif'],
+    'image/jpeg' => ['.jpg', '.jpeg'],
+    'image/pjpeg' => ['.jpg', '.jpeg'],
+    'image/png' => ['.png'],
+    'image/tiff' => ['.tif', '.tiff'],
+    'image/bmp' => ['.bmp'],
+    'image/x-bitmap' => ['.bmp']
   }.transform_values(&:freeze).freeze
 
   def initialize(obj, document_key: nil, content_type: nil, filename: nil, collection_ref: nil)
