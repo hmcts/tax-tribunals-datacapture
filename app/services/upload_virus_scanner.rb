@@ -43,6 +43,13 @@ class UploadVirusScanner
 
   private
 
+  # The container supervisor also uses this wrapper before Rails has loaded.
+  def scanner_executable
+    return EXECUTABLE unless defined?(Rails) && Rails.env.development? && RUBY_PLATFORM.include?('darwin')
+
+    '/opt/homebrew/bin/clamdscan'
+  end
+
   # The daemon's version includes the loaded daily database number and build time.
   def fresh_signatures?
     status, output = run('--version')
@@ -67,7 +74,7 @@ class UploadVirusScanner
   def run(*)
     IO.pipe do |reader, writer|
       environment = { 'TZ' => 'UTC', 'LC_ALL' => 'C' }
-      pid = Process.spawn(environment, EXECUTABLE, *, out: writer, err: File::NULL, in: File::NULL)
+      pid = Process.spawn(environment, scanner_executable, *, out: writer, err: File::NULL, in: File::NULL)
       writer.close
       status = wait_for(pid)
       output = reader.read_nonblock(MAX_OUTPUT_BYTES, exception: false).to_s

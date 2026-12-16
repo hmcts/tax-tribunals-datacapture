@@ -18,6 +18,19 @@ RSpec.describe UploadVirusScanner do
 
   before { stub_const("#{scanner.name}::EXECUTABLE", executable) }
 
+  describe 'scanner executable' do
+    before { stub_const('RUBY_PLATFORM', 'arm64-darwin') }
+
+    it 'uses the Homebrew client for native macOS development' do
+      allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new('development'))
+      expect(scanner.new.send(:scanner_executable)).to eq('/opt/homebrew/bin/clamdscan')
+    end
+
+    it 'retains the configured client outside development' do
+      expect(scanner.new.send(:scanner_executable)).to eq(executable)
+    end
+  end
+
   describe '.check!' do
     before { allow(scanner).to receive(:scan).and_return(:error) }
 
