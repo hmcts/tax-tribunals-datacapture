@@ -1,4 +1,5 @@
 require 'rest-client'
+require 'securerandom'
 
 module GlimrDirectApiClient
   module Api
@@ -11,6 +12,8 @@ module GlimrDirectApiClient
     # DO NOT SET THIS ENV VAR IN PRODUCTION - we should not be logging
     # this sensitive user data from the live service.
     def post
+      return @response_body = preview_response if ENV['GLIMR_PREVIEW_STUB'] == 'true'
+
       @response_body = make_request("#{api_url}#{endpoint}", request_body.to_json)
       Rails.logger.debug { "GLIMR POST: #{endpoint} - #{request_body.to_json}" } if ENV.fetch('GLIMR_API_DEBUG', '') == 'true'
     end
@@ -20,6 +23,17 @@ module GlimrDirectApiClient
     end
 
     private
+
+    def preview_response
+      case endpoint
+      when '/glimravailable'
+        { glimrAvailable: 'yes' }
+      when '/registernewcase'
+        { tribunalCaseNumber: "PREVIEW/#{SecureRandom.uuid}", confirmationCode: SecureRandom.hex(3).upcase }
+      else
+        raise Unavailable, "No GLiMR preview stub for #{endpoint}"
+      end
+    end
 
     # This uses the REST response body instead of a simple error string in
     # order to provide a consistent interface for raising errors.  GLiMR errors
