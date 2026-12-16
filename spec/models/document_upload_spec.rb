@@ -119,6 +119,9 @@ RSpec.describe DocumentUpload do
               allow(file).to receive(:tempfile).and_return(StringIO.new("Item,Quantity\nTest,2\n"))
             end
             allow(Marcel::MimeType).to receive(:for).with(file.tempfile).and_return(mime_type)
+            if ['.doc', '.xls'].include?(extension)
+              allow(UploadOle).to receive(:compatible?).with(file.tempfile, extension).and_return(true)
+            end
 
             expect(subject).to be_valid
           end

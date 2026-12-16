@@ -2,12 +2,12 @@ require 'spec_helper'
 
 RSpec.describe UploadContentType do
   describe '.compatible?' do
-    it 'limits a generic OLE signature to legacy Word and Excel extensions' do
+    it 'does not accept a generic OLE signature without a matching document stream' do
       file = StringIO.new('legacy document')
       allow(Marcel::MimeType).to receive(:for).with(file).and_return('application/x-ole-storage')
 
-      expect(described_class.compatible?(file, '.doc')).to be(true)
-      expect(described_class.compatible?(file, '.xls')).to be(true)
+      expect(described_class.compatible?(file, '.doc')).to be(false)
+      expect(described_class.compatible?(file, '.xls')).to be(false)
       expect(described_class.compatible?(file, '.docx')).to be(false)
     end
 
