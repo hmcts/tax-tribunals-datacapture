@@ -44,14 +44,22 @@ class DocumentUpload
     self.errors = ActiveModel::Errors.new(self)
   end
 
+  # Public callers validate first, then scan the exact binary string sent to storage.
+  def upload_external!(**)
+    upload!(**) { |bytes| UploadVirusScanner.check!(bytes) }
+  end
+
   def upload!(collection_ref: nil, document_key: nil)
+    data = tempfile.read.b
+    yield data if block_given?
     response = Uploader.add_file(
       collection_ref: collection_ref || self.collection_ref,
       document_key: document_key || self.document_key,
-      filename: file_name,
-      data: file_data
+      filename: file_name, data:
     )
     @file_name = response.name.split('/')[-1]
+  rescue Uploader::InfectedFileError
+    add_error(:virus_detected)
   rescue Uploader::UploaderError => e
     # For generic upload errors (other than infected), we want to keep track of what happened
     Sentry.capture_exception(e)
@@ -86,13 +94,6 @@ class DocumentUpload
   end
 
   private
-
-  # We encode and decode the file data because this fixes
-  # issues with UTF-8 encoding
-  #
-  def file_data
-    Base64.decode64(Base64.encode64(tempfile.read))
-  end
 
   # returns array of documents
   def uploaded_documents

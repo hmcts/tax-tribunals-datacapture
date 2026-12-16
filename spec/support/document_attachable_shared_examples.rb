@@ -4,6 +4,7 @@ RSpec.shared_examples 'common scenarios for a document attachable step form' do
   let(:documents) { [] }
 
   before do
+    allow(UploadVirusScanner).to receive(:scan).and_return(:clean)
     # Used to retrieve already uploaded files and detect duplicates, but not part of these tests, so stubbing it
     allow(Uploader).to receive(:list_files).and_return([])
   end

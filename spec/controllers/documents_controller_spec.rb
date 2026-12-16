@@ -17,7 +17,7 @@ RSpec.describe DocumentsController, type: :controller do
   let(:file) { fixture_file_upload('image.jpg', 'image/jpeg') }
 
   let(:document_upload) {
- instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: false,
+ instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: false,
 to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12345'}) }
 
   before do
@@ -37,7 +37,7 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
 
     context 'document is valid' do
       let(:document_upload) {
-        instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: false,
+        instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: false,
           to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12345'}) }
 
       context 'HTML format' do
@@ -58,7 +58,7 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
     end
 
     context 'document is valid but there were upload errors' do
-      let(:document_upload) { instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: true, errors: ["You're doing it wrong"]) }
+      let(:document_upload) { instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: true, errors: ["You're doing it wrong"]) }
 
       context 'HTML format' do
         it 'should create the document and redirect back to the step' do
@@ -80,7 +80,7 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
 
     context 'document is not valid' do
       let(:document_upload) {
- instance_double(DocumentUpload, upload!: {}, valid?: false, errors?: true, errors: ["You're doing it wrong"]) }
+ instance_double(DocumentUpload, upload_external!: {}, valid?: false, errors?: true, errors: ["You're doing it wrong"]) }
 
       context 'HTML format' do
         it 'should create the document and redirect back to the step' do

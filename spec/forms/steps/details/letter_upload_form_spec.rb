@@ -77,6 +77,7 @@ RSpec.describe Steps::Details::LetterUploadForm do
 
         context 'document upload successful' do
           it 'uploads the file' do
+            allow(UploadVirusScanner).to receive(:scan).and_return(:clean)
             expect(Uploader).to receive(:add_file)
               .with(hash_including(document_key: :supporting_letter))
               .and_return(double(name: '123/foo/bar.png'))

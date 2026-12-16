@@ -60,8 +60,7 @@ end
 
 def screenshot_closure_application(journey)
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     (journey == 'appeal' ? appeal : closure)
       .each do |step|
       step.call
@@ -75,8 +74,7 @@ end
 # rubocop:disable MethodLength
 def complete_valid_closure_application
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     home_page.load_page
     expect(home_page.content).to have_header
     home_page.close_enquiry
@@ -118,8 +116,7 @@ end
 
 def complete_valid_appeal_application
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     home_page.load_page
     expect(home_page.content).to have_header
     home_page.appeal
@@ -220,12 +217,12 @@ def login_and_resume
 end
 
 def stub_uploader_and_go_to_login_page
-  allow(Uploader).to receive(:list_files).and_return([])
-  allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+  stub_uploader
   go_to_login_page
 end
 
 def stub_uploader
+  allow(UploadVirusScanner).to receive(:scan).and_return(:clean)
   allow(Uploader).to receive(:list_files).and_return([])
   allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
 end

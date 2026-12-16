@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Uploader, '.add_file' do
   let(:storage) { instance_double(Azure::Storage::Blob::BlobService) }
   let(:pdf) { Rails.root.join('spec/fixtures/files/uploads/sample.pdf').binread }
-  let(:scanner) { class_double('UploadVirusScanner').as_stubbed_const } # rubocop:disable RSpec/VerifiedDoubleReference
+  let(:scanner) { UploadVirusScanner }
 
   before do
     allow(scanner).to receive(:scan)

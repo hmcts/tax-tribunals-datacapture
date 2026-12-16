@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe DocumentsController do
-  let(:scanner) { class_double('UploadVirusScanner').as_stubbed_const } # rubocop:disable RSpec/VerifiedDoubleReference
+  let(:scanner) { UploadVirusScanner }
   let(:storage) { instance_double(Azure::Storage::Blob::BlobService) }
   let(:tribunal_case) { instance_double(TribunalCase, files_collection_ref: 'ref', case_status: nil) }
   let(:file) { fixture_file_upload('uploads/sample.jpg', 'image/jpeg') }

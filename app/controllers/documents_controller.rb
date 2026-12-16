@@ -7,7 +7,7 @@ class DocumentsController < ApplicationController
     # document_key is always :supporting_documents for this action because only the multi-upload POSTs end up here
     # (the other places with upload functionality post to their own controllers)
     uploader = DocumentUpload.new(document_param, document_key: :supporting_documents, collection_ref:)
-    uploader.upload! if uploader.valid?
+    uploader.upload_external! if uploader.valid?
 
     respond_with(uploader, location: current_step_path) do |format|
       if uploader.errors?
