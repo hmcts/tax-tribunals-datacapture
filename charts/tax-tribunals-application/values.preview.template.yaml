@@ -2,6 +2,8 @@ base:
   # Don't modify below here
   image: ${IMAGE_NAME}
   ingressHost: ${SERVICE_FQDN}
+  # ClamAV needs the same startup memory in Preview as in staging and production.
+  devmemoryLimits: "3Gi"
   keyVaults:
     tax-tribunals-cft:
       secrets:
@@ -74,7 +76,7 @@ base:
         - name: test-loading-env-v1
           alias: TEST_ENV_ID
   environment:
-    CLAMAV_MIRROR: 'sandbox'
+    CLAMAV_MIRROR: 'platform'
     GLIMR_PREVIEW_STUB: "true"
     GLIMR_TIMEOUT_DNS_DIAGNOSTICS: "true"
     DB_HOST: "tax-tribunals-preview.postgres.database.azure.com"
