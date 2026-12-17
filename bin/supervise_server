@@ -70,15 +70,24 @@ Tempfile.create('freshclam') do |config|
     bootstrap(updater, children)
     start_scanner(children)
 
-    # Keep FreshClam in the foreground so we can supervise it. Notify clamd
+    # Keep FreshClam in the foreground for cleanup on shutdown. Notify clamd
     # when new signatures are available so it can reload without restarting.
     children[Process.spawn(*updater, '--daemon', '--foreground', '--daemon-notify=/etc/clamav/clamd.conf')] = 'freshclam'
     children[Process.spawn('bundle', 'exec', 'puma', '-p', ENV.fetch('PUMA_PORT'))] = 'Puma'
 
-    # All three processes are required. If any exits, stop the others and
-    # fail the container so Kubernetes can restart it.
-    pid, status = Process.wait2
-    abort "#{children.delete(pid)} exited unexpectedly: #{status}"
+    # As PID 1 we can inherit unrelated children. Collect their exit status,
+    # but only shut down if Puma or clamd exits.
+    loop do
+      pid, status = Process.wait2
+      case children.delete(pid)
+      when 'Puma'
+        abort "Puma exited unexpectedly: #{status}"
+      when 'clamd'
+        abort "clamd exited unexpectedly: #{status}"
+      when 'freshclam'
+        warn "FreshClam exited unexpectedly; signature updates stopped: #{status}"
+      end
+    end
   ensure
     stop_children(children)
   end
