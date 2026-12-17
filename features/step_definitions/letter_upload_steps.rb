@@ -4,25 +4,24 @@ end
 
 When(/^I press one document option$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     letter_upload_type_page.submit_one_document_option
+    expect(page).to have_current_path(%r{/steps/details/letter_upload\z})
   end
 end
 
 Then(/^I am on the letter upload page$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     expect(letter_upload_page.content).to have_header
   end
 end
 
 When(/^I press upload as multiple pages option$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     letter_upload_type_page.submit_multiple_option
+    expect(page).to have_current_path(%r{/steps/details/documents_upload\z})
   end
 end
 
@@ -40,13 +39,13 @@ end
 
 When(/^I successfully upload a document to the letter page$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     expect(letter_upload_page.content).to have_lead_text
     filename = 'features/support/sample_file/to_upload.jpg'
     letter_upload_page.attach_file_to_uploader(filename)
 
     continue_or_save_continue
+    check_answers_page.content.wait_until_header_visible
   end
 end
 
@@ -56,9 +55,9 @@ end
 
 When(/^I press continue with no file uploaded$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     continue_or_save_continue
+    letter_upload_page.content.error.wait_until_error_heading_visible
   end
 end
 

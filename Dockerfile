@@ -1,4 +1,4 @@
-FROM hmctsprod.azurecr.io/imported/library/ruby:3.4.12-alpine3.23
+FROM hmctsprod.azurecr.io/imported/library/ruby:3.4.12-alpine3.24
 
 # Adding argument support for ping.json
 ARG APP_VERSION=unknown
@@ -61,6 +61,7 @@ RUN apk --no-cache add --virtual build-deps \
   git \
   curl \
 && apk --no-cache add \
+  'clamav-daemon>=1.4.7' \
   postgresql-client \
   shared-mime-info \
   linux-headers \
@@ -88,6 +89,13 @@ RUN addgroup -g 1000 -S appgroup && \
 
 ENV PUMA_PORT=8000
 EXPOSE $PUMA_PORT
+
+# Only the Rails entrypoint starts ClamAV. No signatures are downloaded at build time.
+COPY config/clamd.conf /etc/clamav/clamd.conf
+RUN mkdir -p /run/clamav /var/lib/clamav && \
+    chown appuser:appgroup /run/clamav /var/lib/clamav && \
+    chmod 700 /run/clamav /var/lib/clamav && \
+    test -x /usr/bin/clamdscan && command -v freshclam && command -v clamd
 
 ## adding cron jobs
 ADD daily-export /etc/periodic/daily
@@ -134,7 +142,6 @@ COPY --chown=appuser:appgroup sidekiq.sh /home/app/sidekiq.sh
 RUN chmod +x /home/app/sidekiq.sh
 
 # running app as a service
-ENV PHUSION=true
 COPY --chown=appuser:appgroup run.sh /home/app/run
 RUN chmod +x /home/app/run
 CMD ["./run"]

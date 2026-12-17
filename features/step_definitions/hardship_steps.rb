@@ -46,6 +46,7 @@ When("I submit a reason for financial hardship") do
   RSpec::Mocks.with_temporary_scope do
     allow(Uploader).to receive(:list_files).and_return([])
     hardship_reason_page.submit_reason
+    in_time_page.content.wait_until_header_visible
   end
 end
 

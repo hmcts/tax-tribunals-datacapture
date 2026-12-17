@@ -3,11 +3,10 @@
 # newer version of cucumber-rails. Consider adding your own code to a new file
 # instead of editing this one. Cucumber will automatically load all features/**/*.rb
 # files.
-require 'capybara/cucumber'
 require 'capybara/dsl'
 require 'capybara/apparition'
-require 'capybara-screenshot/cucumber'
 require 'cucumber/rails'
+require 'capybara-screenshot/cucumber'
 require 'rest-client'
 require 'selenium-webdriver'
 require 'webmock'

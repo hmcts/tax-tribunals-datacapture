@@ -32,19 +32,36 @@ RSpec.describe Uploader::AddFile do
   } }
 
   describe '.upload' do
-    it 'calls BlobService.create_block_blob' do
-      expect_any_instance_of(
-        Azure::Storage::Blob::BlobService
-      ).to receive(
-        :create_block_blob
-      ).with(
-        container, # container_name
-        'collection_ref/document_key/filename.doc', # blob_name
-        'data', # file_data
-        { content_type: 'application/msword' }
-      ).and_return('result')
+    {
+      'bmp' => 'image/bmp',
+      'csv' => 'text/csv',
+      'doc' => 'application/msword',
+      'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'gif' => 'image/gif',
+      'jpeg' => 'image/jpeg',
+      'jpg' => 'image/jpeg',
+      'odt' => 'application/vnd.oasis.opendocument.text',
+      'pdf' => 'application/pdf',
+      'png' => 'image/png',
+      'rtf' => 'application/rtf',
+      'tif' => 'image/tiff',
+      'tiff' => 'image/tiff',
+      'txt' => 'text/plain',
+      'xls' => 'application/vnd.ms-excel',
+      'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    }.each do |extension, mime_type|
+      context "with a .#{extension} file" do
+        let(:filename) { "filename.#{extension}" }
 
-      subject
+        it "sets the Azure blob content type to #{mime_type}" do
+          expect_any_instance_of(Azure::Storage::Blob::BlobService)
+            .to receive(:create_block_blob)
+            .with(container, "collection_ref/document_key/#{filename}", data, { content_type: mime_type })
+            .and_return('result')
+
+          subject
+        end
+      end
     end
 
     context 'when AWS raises error' do

@@ -15,9 +15,10 @@ RSpec.describe DocumentsController, type: :controller do
     )
   }
   let(:file) { fixture_file_upload('image.jpg', 'image/jpeg') }
+  let(:upload_error) { instance_double(ActiveModel::Error, message: "You're doing it wrong") }
 
   let(:document_upload) {
- instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: false,
+ instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: false,
 to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12345'}) }
 
   before do
@@ -37,7 +38,7 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
 
     context 'document is valid' do
       let(:document_upload) {
-        instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: false,
+        instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: false,
           to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12345'}) }
 
       context 'HTML format' do
@@ -58,7 +59,7 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
     end
 
     context 'document is valid but there were upload errors' do
-      let(:document_upload) { instance_double(DocumentUpload, upload!: {}, valid?: true, errors?: true, errors: ["You're doing it wrong"]) }
+      let(:document_upload) { instance_double(DocumentUpload, upload_external!: {}, valid?: true, errors?: true, errors: [upload_error]) }
 
       context 'HTML format' do
         it 'should create the document and redirect back to the step' do
@@ -70,17 +71,16 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
       context 'JSON format' do
         let(:format) { :json }
 
-        it 'should respond with an error object' do
+        it 'responds with only the error message' do
           expect(response.status).to eq(422)
-          res = JSON.parse(response.body)
-          expect(res).to have_key('error')
+          expect(response.parsed_body).to eq('error' => upload_error.message)
         end
       end
     end
 
     context 'document is not valid' do
       let(:document_upload) {
- instance_double(DocumentUpload, upload!: {}, valid?: false, errors?: true, errors: ["You're doing it wrong"]) }
+ instance_double(DocumentUpload, upload_external!: {}, valid?: false, errors?: true, errors: [upload_error]) }
 
       context 'HTML format' do
         it 'should create the document and redirect back to the step' do
@@ -92,10 +92,9 @@ to_hash: {name: 'image.jpg', encoded_name: "aW1hZ2UuanBn\n", collection_ref: '12
       context 'JSON format' do
         let(:format) { :json }
 
-        it 'should respond with an error object' do
+        it 'responds with only the error message' do
           expect(response.status).to eq(422)
-          res = JSON.parse(response.body)
-          expect(res).to have_key('error')
+          expect(response.parsed_body).to eq('error' => upload_error.message)
         end
       end
     end

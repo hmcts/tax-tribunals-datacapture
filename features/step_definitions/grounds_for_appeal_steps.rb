@@ -4,9 +4,9 @@ end
 
 When("I press continue with nothing entered") do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     continue_or_save_continue
+    grounds_for_appeal_page.content.error_summary.wait_until_error_heading_visible
   end
 end
 
@@ -16,9 +16,9 @@ end
 
 When("I submit a response with text entered") do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     grounds_for_appeal_page.valid_submission
+    expect(page).to have_current_path(%r{/steps/details/eu_exit\z})
   end
 end
 
@@ -28,11 +28,11 @@ end
 
 When(/^I then upload a valid file type$/) do
   RSpec::Mocks.with_temporary_scope do
-    allow(Uploader).to receive(:list_files).and_return([])
-    allow(Uploader).to receive(:add_file).and_return(double(name: '123/foo/bar.png'))
+    stub_uploader
     filename = 'features/support/sample_file/to_upload.jpg'
     grounds_for_appeal_page.attach_file_to_uploader(filename)
     continue_or_save_continue
+    expect(page).to have_current_path(%r{/steps/details/eu_exit\z})
   end
 end
 

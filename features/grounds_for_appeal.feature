@@ -31,5 +31,5 @@ Feature: Grounds for Appeal
 
   Scenario: Timeout test - should trigger
     When I wait for 11 minutes
-    And I press continue with nothing entered
+    And I click continue
     Then I will see the invalid session timeout error

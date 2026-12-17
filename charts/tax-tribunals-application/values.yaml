@@ -1,5 +1,8 @@
 base:
   applicationPort: 8000
+  # Allow for the initial mirror download, database test and readiness scan.
+  startupPeriod: 10
+  startupFailureThreshold: 48
   image: "hmctsprod.azurecr.io/tax-tribunals/application"
   ingressHost: tax-tribunals-datacapture.{{ .Values.global.environment }}.platform.hmcts.net
   useWorkloadIdentity: true
@@ -11,6 +14,7 @@ base:
   environment:
     SECRETS_PATH: "/mnt/secrets/tax-tribunals-cft"
     RAILS_ENV: 'production'
+    CLAMAV_MIRROR: 'platform'
     DB_NAME: taxtribunals
     RAILS_SERVE_STATIC_FILES: 'true'
     DOCKER_STATE: 'migrate'

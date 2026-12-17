@@ -12,28 +12,26 @@ class DocumentUpload
 
   attr_accessor :errors
 
-  # TODO: decide on the final allowed max size and content types
-  #
   MAX_FILE_SIZE = 20 # MB
-  ALLOWED_CONTENT_TYPES = [
-    'application/pdf',
-    'application/msword',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.oasis.opendocument.text',
-    'application/rtf',
-    'text/plain',
-    'text/rtf',
-    'text/csv',
-    'image/gif',
-    'image/jpeg',
-    'image/pjpeg',
-    'image/png',
-    'image/tiff',
-    'image/bmp',
-    'image/x-bitmap'
-  ].freeze
+  ALLOWED_CONTENT_TYPES = {
+    'application/pdf' => ['.pdf'],
+    'application/msword' => ['.doc'],
+    'application/vnd.ms-excel' => ['.xls'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['.docx'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['.xlsx'],
+    'application/vnd.oasis.opendocument.text' => ['.odt'],
+    'application/rtf' => ['.rtf'],
+    'text/plain' => ['.txt'],
+    'text/rtf' => ['.rtf'],
+    'text/csv' => ['.csv'],
+    'image/gif' => ['.gif'],
+    'image/jpeg' => ['.jpg', '.jpeg'],
+    'image/pjpeg' => ['.jpg', '.jpeg'],
+    'image/png' => ['.png'],
+    'image/tiff' => ['.tif', '.tiff'],
+    'image/bmp' => ['.bmp'],
+    'image/x-bitmap' => ['.bmp']
+  }.transform_values(&:freeze).freeze
 
   def initialize(obj, document_key: nil, content_type: nil, filename: nil, collection_ref: nil)
     raise ArgumentError.new('Must receive an IO object') unless obj.respond_to?(:read)
@@ -46,14 +44,22 @@ class DocumentUpload
     self.errors = ActiveModel::Errors.new(self)
   end
 
+  # Public callers validate first, then scan the exact binary string sent to storage.
+  def upload_external!(**)
+    upload!(**) { |bytes| UploadVirusScanner.check!(bytes) }
+  end
+
   def upload!(collection_ref: nil, document_key: nil)
+    data = tempfile.read.b
+    yield data if block_given?
     response = Uploader.add_file(
       collection_ref: collection_ref || self.collection_ref,
       document_key: document_key || self.document_key,
-      filename: file_name,
-      data: file_data
+      filename: file_name, data:
     )
     @file_name = response.name.split('/')[-1]
+  rescue Uploader::InfectedFileError
+    add_error(:virus_detected)
   rescue Uploader::UploaderError => e
     # For generic upload errors (other than infected), we want to keep track of what happened
     Sentry.capture_exception(e)
@@ -88,13 +94,6 @@ class DocumentUpload
   end
 
   private
-
-  # We encode and decode the file data because this fixes
-  # issues with UTF-8 encoding
-  #
-  def file_data
-    Base64.decode64(Base64.encode64(tempfile.read))
-  end
 
   # returns array of documents
   def uploaded_documents
@@ -132,9 +131,18 @@ class DocumentUpload
   end
 
   def validate
+    size = file_size
+    add_error(:empty_file) if size.zero?
+    add_error(:file_size) if size > MAX_FILE_SIZE.megabytes
+    extension = File.extname(original_filename).downcase
+    extensions = ALLOWED_CONTENT_TYPES.fetch(content_type.to_s.downcase, [])
+    add_error(:content_type) unless extensions.include?(extension)
+    return if errors.any?
+
+    return add_error(:content_type) unless UploadContentType.compatible?(tempfile, extension)
+
+    # Resolving a unique filename queries storage, so finish local checks first.
     add_error(:invalid_characters) unless valid_characters?
-    add_error(:file_size) if file_size > MAX_FILE_SIZE.megabytes
-    add_error(:content_type) unless content_type.downcase.in?(ALLOWED_CONTENT_TYPES)
   rescue ArgumentError
     add_error(:invalid_characters)
   end

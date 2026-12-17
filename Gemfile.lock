@@ -6,14 +6,6 @@ GIT
     azure_env_secrets (1.0.1)
 
 GIT
-  remote: https://github.com/ministryofjustice/glimr-api-client.git
-  revision: 6579fb7e144d5202e277fda733a3659b301d9feb
-  tag: v0.4.1
-  specs:
-    glimr-api-client (0.4.0)
-      typhoeus (~> 1.1.2)
-
-GIT
   remote: https://github.com/ruby/net-pop.git
   revision: d4e1675e7f1f558ac23a43cbedacb5dfdd23739a
   specs:
@@ -102,7 +94,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     apparition (0.6.0)
       capybara (~> 3.13, < 4)
@@ -230,9 +222,6 @@ GEM
     drb (2.2.3)
     erb (6.0.7)
     erubi (1.13.1)
-    ethon (0.19.2)
-      ffi (>= 1.15.0)
-      logger
     execjs (2.10.2)
       json (>= 2)
     factory_bot (6.6.0)
@@ -425,10 +414,10 @@ GEM
     pry-rails (0.3.11)
       pry (>= 0.13.0)
     public_suffix (7.0.5)
-    puma (8.1.1)
+    puma (8.2.0)
       nio4r (~> 2.0)
     racc (1.8.1)
-    rack (2.2.25)
+    rack (2.2.26)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
     rack-brotli (1.2.0)
@@ -642,8 +631,6 @@ GEM
     timecop (0.9.11)
     timeout (0.6.1)
     tsort (0.2.0)
-    typhoeus (1.1.2)
-      ethon (>= 0.9.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uglifier (4.2.1)
@@ -676,10 +663,10 @@ GEM
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
     websocket (1.2.11)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.2)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     xpath (3.2.0)
       nokogiri (~> 1.8)
     zeitwerk (2.8.3)
@@ -723,7 +710,6 @@ DEPENDENCIES
   factory_bot_rails
   faker
   geckodriver-helper (~> 0.24.0)
-  glimr-api-client!
   govuk_design_system_formbuilder (= 5.13.0)
   govuk_notify_rails (~> 3.0)
   grover (= 1.2.8)
@@ -735,6 +721,7 @@ DEPENDENCIES
   listen
   lograge
   logstash-event
+  marcel (~> 1.2)
   mimemagic (~> 0.4.0)
   mutant-license (= 0.1.1.2.1739399027284447558325915053311580324856.4)!
   mutant-rspec

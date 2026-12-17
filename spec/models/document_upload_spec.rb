@@ -83,23 +83,130 @@ RSpec.describe DocumentUpload do
     end
   end
 
+  describe 'ALLOWED_CONTENT_TYPES' do
+    it 'maps the supported MIME types and aliases to their extensions' do
+      expect(described_class::ALLOWED_CONTENT_TYPES).to eq(
+        'application/pdf' => %w[.pdf],
+        'application/msword' => %w[.doc],
+        'application/vnd.ms-excel' => %w[.xls],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => %w[.docx],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => %w[.xlsx],
+        'application/vnd.oasis.opendocument.text' => %w[.odt],
+        'application/rtf' => %w[.rtf],
+        'text/plain' => %w[.txt],
+        'text/rtf' => %w[.rtf],
+        'text/csv' => %w[.csv],
+        'image/gif' => %w[.gif],
+        'image/jpeg' => %w[.jpg .jpeg],
+        'image/pjpeg' => %w[.jpg .jpeg],
+        'image/png' => %w[.png],
+        'image/tiff' => %w[.tif .tiff],
+        'image/bmp' => %w[.bmp],
+        'image/x-bitmap' => %w[.bmp]
+      )
+    end
+  end
+
   context '#valid?' do
-    context 'when file is valid' do
-      it 'should return true' do
-        expect(subject.valid?).to eq(true)
+    described_class::ALLOWED_CONTENT_TYPES.each do |mime_type, extensions|
+      context "when the supplied MIME type is #{mime_type}" do
+        let(:content_type) { mime_type }
+
+        extensions.each do |extension|
+          context "with a #{extension} file" do
+            let(:file_path) { "uploads/sample#{extension}" }
+
+            it { is_expected.to be_valid }
+          end
+        end
       end
     end
 
-    context 'when file is not valid due to file size' do
-      before do
-        allow(file.tempfile).to receive(:size).and_return(100.megabytes)
-      end
+    it 'rejects a dropped package before looking up filenames in storage' do
+      upload = described_class.new(file, filename: 'Homebrew.pkg', content_type: 'application/octet-stream',
+                                         collection_ref: '123', document_key:)
 
-      it 'should not be valid' do
-        expect(subject).to receive(:add_error).with(:file_size).and_call_original
-        expect(subject.valid?).to eq(false)
-        expect(subject.errors).not_to be_empty
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:content_type)
+      expect(Uploader).not_to have_received(:list_files)
+    end
+
+    it 'rejects JPEG bytes even when the supplied type and filename both claim PDF' do
+      upload = described_class.new(file, filename: 'letter.pdf', content_type: 'application/pdf')
+
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:content_type)
+      expect(Uploader).not_to have_received(:list_files)
+    end
+
+    [
+      ['unknown.bin', 'photo.jpg', 'image/jpeg'],
+      ['unknown.bin', 'report.csv', 'text/csv'],
+      ['sample.html', 'report.txt', 'text/plain'],
+      ['ordinary.zip', 'letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      ['sample.xlsx', 'letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      ['sample.docx', 'report.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+      ['sample.xls', 'letter.doc', 'application/msword'],
+      ['sample.doc', 'report.xls', 'application/vnd.ms-excel']
+    ].each do |sample, filename, mime_type|
+      it "rejects #{sample} presented as #{filename}" do
+        upload = described_class.new(fixture_file_upload("uploads/#{sample}", mime_type), filename:)
+
+        expect(upload).not_to be_valid
+        expect(upload.errors).to have_key(:content_type)
       end
+    end
+
+    it 'accepts a JPEG alias and leaves the complete file available for upload' do
+      bytes = file.tempfile.read
+      upload = described_class.new(file, content_type: 'image/pjpeg')
+
+      expect(upload).to be_valid
+      expect(file.tempfile.read).to eq(bytes)
+    end
+
+    it 'rejects known non-text content presented as plain text' do
+      upload = described_class.new(file, filename: 'report.txt', content_type: 'text/plain')
+
+      expect(upload).not_to be_valid
+    end
+
+    it 'matches the final extension case-insensitively' do
+      allow(file).to receive(:original_filename).and_return('my.image.JpG')
+
+      expect(subject).to be_valid
+    end
+
+    %w[image.pdf image.jpg.zip image image. .jpg].each do |filename|
+      it "rejects #{filename} for a supplied JPEG MIME type" do
+        allow(file).to receive(:original_filename).and_return(filename)
+
+        expect(subject).not_to be_valid
+        expect(subject.errors).to have_key(:content_type)
+      end
+    end
+
+    it 'rejects an empty file with an allowed MIME type' do
+      upload = described_class.new(fixture_file_upload('uploads/empty.txt', 'text/plain'))
+
+      expect(upload).not_to be_valid
+      expect(upload.errors).to have_key(:empty_file)
+      expect(Uploader).not_to have_received(:list_files)
+    end
+
+    it 'accepts a file exactly at the size limit' do
+      allow(file.tempfile).to receive(:size).and_return(described_class::MAX_FILE_SIZE.megabytes)
+
+      expect(subject).to be_valid
+    end
+
+    it 'rejects a file one byte over the size limit' do
+      allow(file.tempfile).to receive(:size).and_return(described_class::MAX_FILE_SIZE.megabytes + 1)
+      expect(Marcel::MimeType).not_to receive(:for)
+
+      expect(subject).not_to be_valid
+      expect(subject.errors).to have_key(:file_size)
+      expect(Uploader).not_to have_received(:list_files)
     end
 
     context 'when file is not valid due to content type' do
@@ -114,18 +221,18 @@ RSpec.describe DocumentUpload do
 
     context 'file is checked for ascii-characters' do
       before do
-        allow(subject).to receive(:original_filename).and_return('invalid £ name.txt')
+        allow(subject).to receive(:original_filename).and_return('invalid £ name.jpg')
       end
 
       it 'should change the name' do
         subject.valid?
-        expect(subject.file_name).to eq('invalid * name.txt')
+        expect(subject.file_name).to eq('invalid * name.jpg')
       end
     end
 
     context 'file is valid with welsh characters' do
       before do
-        allow(subject).to receive(:original_filename).and_return('invalid âêîôûÚÙŵŷ name.txt')
+        allow(subject).to receive(:original_filename).and_return('invalid âêîôûÚÙŵŷ name.jpg')
       end
 
       it 'should be valid' do

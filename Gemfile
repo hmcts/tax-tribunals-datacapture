@@ -9,10 +9,10 @@ gem 'devise'
 gem 'devise-security'
 gem 'devise_invitable','2.0.14'
 gem "valid_email2"
-gem 'glimr-api-client', github: 'ministryofjustice/glimr-api-client', tag: 'v0.4.1'
 gem 'govuk_design_system_formbuilder', "5.13.0"
 gem 'govuk_notify_rails', '~> 3.0'
 gem 'jquery-rails'
+gem 'marcel', '~> 1.2'
 gem 'nokogiri', '>= 1.18.3'
 gem 'pg'
 gem 'pry-rails'
