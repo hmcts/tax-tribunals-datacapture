@@ -96,6 +96,25 @@ RSpec.describe DocumentsController do
       expect_clean_upload
     end
 
+    context 'with EICAR uploaded as plain text' do
+      let(:bytes) do
+        # Build the harmless test signature at runtime rather than checking in a fixture.
+        'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+      end
+      let(:file) { Rack::Test::UploadedFile.new(StringIO.new(bytes), 'text/plain', original_filename: 'eicar.txt') }
+
+      it 'passes the exact bytes to the scanner and rejects detection before writing' do
+        allow(scanner).to receive(:scan).with(bytes).and_return(:infected)
+
+        expect(form.save).to be(false)
+        expect(scanner).to have_received(:scan).with(bytes).once
+        expect(storage).not_to have_received(:create_block_blob)
+        expect(tribunal_case).not_to have_received(:update)
+        message = I18n.t!('document_upload.errors.virus_detected', file_name: 'eicar.txt')
+        expect(form.errors[:supporting_letter_document]).to include(message)
+      end
+    end
+
     { infected: :virus_detected, error: :response_error }.each do |result, error|
       it "adds a field error without saving when the result is #{result}" do
         allow(scanner).to receive(:scan).and_return(result)
